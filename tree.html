@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Christmas</title>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Playfair Display', serif; color: white; overflow: hidden; height: 100vh;
+         background: linear-gradient(180deg, #02040f 0%, #0b1a3a 55%, #1c3b5a 100%); }
+  canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .star { position: fixed; background: #fff; border-radius: 50%; z-index: 0; animation: twinkle 3s infinite ease-in-out; }
+  @keyframes twinkle { 0%,100% { opacity: .2; } 50% { opacity: 1; } }
+  .page { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; text-align: center; padding: 30px; opacity: 0; visibility: hidden;
+          transform: scale(.96); transition: all .9s ease; overflow: hidden; }
+  .page.active { opacity: 1; visibility: visible; transform: scale(1); }
+  h1 { font-family: 'Great Vibes', cursive; font-size: clamp(56px, 11vw, 110px); color: #ffd700; text-shadow: 0 0 25px rgba(255,215,0,.7); }
+  h2 { font-family: 'Great Vibes', cursive; font-size: clamp(44px, 8vw, 72px); color: #ffd700; margin-bottom: 20px; }
+  p { max-width: 640px; font-size: clamp(17px, 2.6vw, 23px); line-height: 1.8; }
+  .family { letter-spacing: 6px; font-size: 18px; margin-top: 10px; color: #ffe9a8; }
+  .btn { margin-top: 28px; padding: 12px 30px; border: 2px solid #ffd700; background: transparent; color: #ffd700;
+         font-size: 18px; border-radius: 40px; cursor: pointer; font-family: inherit; transition: .3s; }
+  .btn:hover { background: #ffd700; color: #0b1a3a; box-shadow: 0 0 20px #ffd700; }
+  .nav { position: fixed; bottom: 24px; left: 0; right: 0; z-index: 5; display: flex; justify-content: center; align-items: center; gap: 18px; }
+  .nav button { background: rgba(255,255,255,.12); color: white; border: none; width: 46px; height: 46px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+  .dots span { display: inline-block; width: 10px; height: 10px; margin: 0 5px; border-radius: 50%; background: rgba(255,255,255,.3); cursor: pointer; }
+  .dots span.on { background: #ffd700; }
+  .countdown { display: flex; gap: 20px; margin: 20px 0; }
+  .countdown div { background: rgba(255,255,255,.1); padding: 18px 22px; border-radius: 12px; border: 1px solid rgba(255,215,0,.4); }
+  .countdown b { display: block; font-size: 40px; color: #ffd700; }
+  .gift { font-size: 110px; cursor: pointer; animation: bounce 1.5s infinite; }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  #giftMsg { opacity: 0; transition: 1s; margin-top: 10px; }
+  #giftMsg.show { opacity: 1; }
+  .glow { animation: glow 2.5s infinite alternate; }
+  @keyframes glow { from { filter: drop-shadow(0 0 6px #ffd700); } to { filter: drop-shadow(0 0 24px #ffd700); } }
+
+  /* Santa */
+  .santa { position: absolute; top: 10%; left: 110%; white-space: nowrap; font-size: clamp(36px, 7vw, 64px); text-align: center; }
+  .santa.fly { animation: fly 11s linear forwards; }
+  .santa .say { font-family: 'Great Vibes', cursive; font-size: clamp(26px, 4vw, 40px); color: #ffd700; text-shadow: 0 0 12px #ffd700; }
+  @keyframes fly { 0% { left: 110%; top: 14%; } 25% { top: 8%; } 50% { top: 16%; } 75% { top: 8%; } 100% { left: -70%; top: 12%; } }
+
+  /* Start overlay */
+  #start { position: fixed; inset: 0; z-index: 20; background: rgba(2,4,15,.92); display: none; flex-direction: column;
+           align-items: center; justify-content: center; cursor: pointer; font-size: 24px; text-align: center; }
+  #start span { font-size: 70px; margin-bottom: 14px; }
+  #mute { position: fixed; top: 16px; right: 16px; z-index: 10; background: rgba(255,255,255,.15); border: none; color: white;
+          width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+
+  /* Cinematic page */
+  .aurora { position: absolute; inset: -20%; filter: blur(60px); opacity: .75;
+            background: radial-gradient(ellipse at 30% 30%, #00ff99aa, transparent 50%),
+                        radial-gradient(ellipse at 70% 40%, #7b2ff7aa, transparent 55%),
+                        radial-gradient(ellipse at 50% 70%, #00c6ffaa, transparent 55%);
+            animation: sway 12s infinite alternate ease-in-out; }
+  @keyframes sway { from { transform: translateX(-6%) scale(1); } to { transform: translateX(6%) scale(1.15); } }
+  .moon { position: absolute; top: 8%; right: 10%; width: 90px; height: 90px; border-radius: 50%; background: #fff8d6;
+          box-shadow: 0 0 60px 20px rgba(255,248,214,.5); }
+  .hills { position: absolute; bottom: 0; left: 0; width: 100%; height: 30%; }
+  .shoot { position: absolute; width: 140px; height: 2px; background: linear-gradient(90deg, #fff, transparent); opacity: 0;
+           transform: rotate(-25deg); animation: shoot 5s infinite; }
+  @keyframes shoot { 0% { opacity: 0; transform: translate(0,0) rotate(-25deg); } 5% { opacity: 1; }
+                     20% { opacity: 0; transform: translate(-420px, 200px) rotate(-25deg); } 100% { opacity: 0; } }
+  .line { opacity: 0; position: relative; z-index: 3; }
+  .page.active .line { animation: rise 2s forwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<button id="mute" onclick="toggleMute()">🔊</button>
+<div id="start" onclick="begin()"><span>🎄</span>Tap anywhere to begin the magic ✨</div>
+
+<!-- Page 1: Cover -->
+<section class="page active">
+  <div class="santa" id="santa">🦌🦌🦌🎅🛷✨<div class="say">Happy Merry Christmas!</div></div>
+  <svg class="glow" width="230" height="300" viewBox="0 0 260 340">
+    <polygon points="130,10 140,40 172,42 148,62 156,94 130,78 104,94 112,62 88,42 120,40" fill="#ffd700"/>
+    <polygon points="130,50 190,125 70,125" fill="#27ae60"/>
+    <polygon points="130,120 215,200 45,200" fill="#229954"/>
+    <polygon points="130,190 235,278 25,278" fill="#1e8449"/>
+    <rect x="110" y="278" width="40" height="40" fill="#6e4b2a"/>
+    <circle cx="110" cy="110" r="7" fill="#e74c3c"/><circle cx="150" cy="150" r="7" fill="#f1c40f"/>
+    <circle cx="95" cy="190" r="7" fill="#3498db"/><circle cx="165" cy="225" r="7" fill="#e74c3c"/>
+    <circle cx="120" cy="255" r="7" fill="#f1c40f"/><circle cx="190" cy="265" r="7" fill="#3498db"/>
+  </svg>
+  <h1>Merry Christmas</h1>
+  <div class="family">FROM THE AKLESH FAMILY</div>
+  <button class="btn" onclick="ring(); go(1)">🔔 Open Your Surprise ✨</button>
+</section>
+
+<!-- Page 2: Cinematic -->
+<section class="page">
+  <div class="aurora"></div>
+  <div class="moon"></div>
+  <div class="shoot" style="top:10%; left:80%; animation-delay:0s"></div>
+  <div class="shoot" style="top:25%; left:95%; animation-delay:2s"></div>
+  <div class="shoot" style="top:5%; left:60%; animation-delay:3.5s"></div>
+  <svg class="hills" viewBox="0 0 1000 200" preserveAspectRatio="none">
+    <path d="M0,200 L0,120 Q150,40 300,110 T600,100 T1000,90 L1000,200 Z" fill="#06101f"/>
+    <path d="M0,200 L0,160 Q200,100 400,150 T800,140 T1000,150 L1000,200 Z" fill="#030a14"/>
+  </svg>
+  <div class="line" style="animation-delay:.5s"><p style="font-size:22px;letter-spacing:4px;color:#cde">ONCE AGAIN, THE MOST MAGICAL NIGHT</p></div>
+  <div class="line" style="animation-delay:2s"><h1>Christmas is Here</h1></div>
+  <div class="line" style="animation-delay:3.5s"><p>Where every star shines a little brighter, and every heart feels a little lighter.</p></div>
+</section>
+
+<!-- Page 3: Wishes -->
+<section class="page">
+  <h2>Warm Wishes</h2>
+  <p>May this Christmas fill your home with warmth, your heart with happiness, and your days with beautiful moments. Merry Christmas to you and everyone you love.</p>
+</section>
+
+<!-- Page 4: Countdown -->
+<section class="page">
+  <h2>Countdown to Christmas</h2>
+  <div class="countdown">
+    <div><b id="d">0</b>Days</div><div><b id="h">0</b>Hours</div>
+    <div><b id="m">0</b>Mins</div><div><b id="s">0</b>Secs</div>
+  </div>
+  <p>Every moment brings us closer to the most magical day of the year.</p>
+</section>
+
+<!-- Page 5: Gift -->
+<section class="page">
+  <h2>A Gift For You</h2>
+  <div class="gift" onclick="openGift()">🎁</div>
+  <p id="giftMsg">May your life be wrapped in love, tied with joy, and filled with endless blessings. Merry Christmas! 🎄</p>
+  <p id="tap">Tap the gift to open it</p>
+</section>
+
+<!-- Page 6: Peace -->
+<section class="page">
+  <h2>Peace &amp; Love</h2>
+  <p>May the spirit of Christmas bring peace to your mind, love to your life, and hope to every tomorrow. Be kind, be grateful, and share your smile with the world.</p>
+</section>
+
+<!-- Page 7: Ending -->
+<section class="page">
+  <h1>Happy New Year</h1>
+  <p style="margin-top:20px">Thank you for being part of our lives. Merry Christmas, and may the coming year bring you success and countless blessings.</p>
+  <button class="btn" onclick="ring(); go(0)">↺ Start Again</button>
+</section>
+
+<div class="nav">
+  <button onclick="ring(); go(cur-1)">‹</button>
+  <div class="dots" id="dots"></div>
+  <button onclick="ring(); go(cur+1)">›</button>
+</div>
+
+<script>
+  /* ---------- Pages ---------- */
+  const pages = document.querySelectorAll('.page');
+  const dots = document.getElementById('dots');
+  let cur = 0;
+  pages.forEach((_, i) => { const s = document.createElement('span'); s.onclick = () => go(i); dots.appendChild(s); });
+  function go(n) {
+    if (n < 0 || n >= pages.length) return;
+    pages[cur].classList.remove('active'); cur = n; pages[cur].classList.add('active');
+    [...dots.children].forEach((d, i) => d.classList.toggle('on', i === cur));
+    if (cur === 0) flySanta();
+  }
+  go(0);
+  document.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(cur+1); if (e.key === 'ArrowLeft') go(cur-1); });
+  function openGift() { document.getElementById('giftMsg').classList.add('show'); document.getElementById('tap').style.display = 'none'; }
+
+  /* ---------- Santa ---------- */
+  const santa = document.getElementById('santa');
+  function flySanta() { santa.classList.remove('fly'); void santa.offsetWidth; santa.classList.add('fly'); }
+  setInterval(() => { if (cur === 0 && started) flySanta(); }, 16000);
+
+  /* ---------- Music (Jingle Bells, made in the browser) ---------- */
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC();
+  const master = ctx.createGain(); master.gain.value = 0.25; master.connect(ctx.destination);
+  const F = { C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.0 };
+  const tune = [['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
+                ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],
+                ['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
+  function note(freq, t, dur) {
+    [[freq,'triangle',1],[freq*2,'sine',.35]].forEach(([f,type,vol]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.02);
+      g.gain.exponentialRampToValueAtTime(.001, t+dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+.05);
+    });
+  }
+  function playTune() {
+    let t = ctx.currentTime + .1; const beat = .34;
+    tune.forEach(([n, b]) => { note(F[n], t, b*beat*.95); t += b*beat; });
+    setTimeout(playTune, (t - ctx.currentTime) * 1000 + 800);
+  }
+  function ring() {
+    if (ctx.state === 'suspended') ctx.resume();
+    const t = ctx.currentTime;
+    [1318, 1760, 2093].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.4, t + i*.08); g.gain.exponentialRampToValueAtTime(.001, t + i*.08 + 1.2);
+      o.connect(g); g.connect(ctx.destination); o.start(t + i*.08); o.stop(t + i*.08 + 1.3);
+    });
+  }
+  let muted = false, started = false;
+  function toggleMute() { muted = !muted; master.gain.value = muted ? 0 : .25; document.getElementById('mute').textContent = muted ? '🔇' : '🔊'; }
+
+  /* ---------- Start (autoplay with fallback) ---------- */
+  function begin() {
+    if (started) return; started = true;
+    document.getElementById('start').style.display = 'none';
+    ctx.resume(); playTune(); flySanta();
+    setTimeout(() => {
+      try {
+        const u = new SpeechSynthesisUtterance('Ho ho ho! Happy Merry Christmas!');
+        u.lang = 'en-US'; u.rate = .85; u.pitch = .5; speechSynthesis.speak(u);
+      } catch (e) {}
+    }, 2500);
+  }
+  window.addEventListener('load', () => {
+    ctx.resume().then(() => {
+      if (ctx.state === 'running') begin(); else document.getElementById('start').style.display = 'flex';
+    }).catch(() => { document.getElementById('start').style.display = 'flex'; });
+    if (ctx.state !== 'running') document.getElementById('start').style.display = 'flex';
+  });
+
+  /* ---------- Countdown ---------- */
+  function tick() {
+    let t = new Date('2026-12-25T00:00:00') - new Date(); if (t < 0) t = 0;
+    document.getElementById('d').textContent = Math.floor(t/864e5);
+    document.getElementById('h').textContent = Math.floor(t/36e5)%24;
+    document.getElementById('m').textContent = Math.floor(t/6e4)%60;
+    document.getElementById('s').textContent = Math.floor(t/1e3)%60;
+  }
+  setInterval(tick, 1000); tick();
+
+  /* ---------- Stars ---------- */
+  for (let i = 0; i < 70; i++) {
+    const st = document.createElement('div'); st.className = 'star'; const z = Math.random()*3+1;
+    st.style.cssText = `width:${z}px;height:${z}px;left:${Math.random()*100}%;top:${Math.random()*60}%;animation-delay:${Math.random()*3}s`;
+    document.body.appendChild(st);
+  }
+
+  /* ---------- Snow ---------- */
+  const c = document.getElementById('snow'), x = c.getContext('2d');
+  function size() { c.width = innerWidth; c.height = innerHeight; } size(); onresize = size;
+  const flakes = Array.from({length: 120}, () => ({ x: Math.random()*innerWidth, y: Math.random()*innerHeight,
+    r: Math.random()*3+1, v: Math.random()*1.2+.4, w: Math.random()*2 }));
+  (function snow() {
+    x.clearRect(0,0,c.width,c.height); x.fillStyle = 'rgba(255,255,255,.85)';
+    flakes.forEach(f => { x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill();
+      f.y += f.v; f.x += Math.sin(f.y/40)*f.w*.4; if (f.y > c.height) { f.y = -5; f.x = Math.random()*c.width; } });
+    requestAnimationFrame(snow);
+  })();
+</script>
+</body>
+</html>
